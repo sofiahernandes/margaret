@@ -64,4 +64,4 @@ Both skills stand alone: `/margaret-scan` works fine without this evidence, and 
 
 ## Out of scope
 
-Doesn't fix failures, doesn't edit config, doesn't add tests, doesn't judge whether code is over-built or unsafe. Report, then stop — the caller decides what happens next.
+Doesn't fix failures, doesn't edit config, doesn't add tests (`/margaret-test` writes those), doesn't judge whether code is over-built or unsafe. Report, then stop — the caller decides what happens next.

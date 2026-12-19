@@ -45,6 +45,8 @@ Then:
 
 A step that reports findings without failing — a scan listing three cuts, a guard pass with a low-confidence note — is not a failure. Surface it and keep going.
 
+Writing tests is deliberately not a step. Every step here reports and stops at the first failure; `/margaret-test` writes code, which is a different kind of move. When `margaret-bugs` or `margaret-preflight` names a missing check, hand it to `/margaret-test` and come back.
+
 ## Interactive by design
 
 This command expects a person. It stops to ask, and that is the point.

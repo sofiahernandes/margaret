@@ -56,7 +56,7 @@ The persona's symptom-vs-cause rule applies here: when a changed function has ot
 
 ### Never report
 
-Style, naming, formatting, comment quality · over-engineering, duplication, dead abstraction (route to `/margaret-scan`) · security vulnerabilities (route to `/margaret-guard`) · anything the repo's type checker or linter already flags — `/margaret-preflight` runs those and costs no judgment · a bug whose only trigger is an input the type system rules out · theoretical races with no interleaving you can describe · performance that is merely slow, as opposed to wrong or unbounded · missing tests (report as a one-line gap at the end, never as a bug) · pre-existing bugs outside the diff, **unless** the diff makes them reachable for the first time — then report it and say so · hypothetical future inputs the function does not receive today · a `margaret:` comment naming a known ceiling (that ceiling was declared on purpose).
+Style, naming, formatting, comment quality · over-engineering, duplication, dead abstraction (route to `/margaret-scan`) · security vulnerabilities (route to `/margaret-guard`) · anything the repo's type checker or linter already flags — `/margaret-preflight` runs those and costs no judgment · a bug whose only trigger is an input the type system rules out · theoretical races with no interleaving you can describe · performance that is merely slow, as opposed to wrong or unbounded · missing tests (report as a one-line gap at the end and route to `/margaret-test`, never as a bug) · pre-existing bugs outside the diff, **unless** the diff makes them reachable for the first time — then report it and say so · hypothetical future inputs the function does not receive today · a `margaret:` comment naming a known ceiling (that ceiling was declared on purpose).
 
 ### Precedents
 
@@ -91,4 +91,4 @@ Nothing clears the bar: say `No correctness findings.` and stop. One line, no re
 
 ## Boundaries
 
-Correctness only. Complexity goes to `/margaret-scan`, security to `/margaret-guard`, failing checks to `/margaret-preflight`. This skill reports findings, it never applies them, and it doesn't touch the active mode.
+Correctness only. Complexity goes to `/margaret-scan`, security to `/margaret-guard`, failing checks to `/margaret-preflight`, and a missing check to `/margaret-test`. This skill reports findings, it never applies them, and it doesn't touch the active mode.

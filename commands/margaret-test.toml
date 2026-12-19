@@ -1,0 +1,2 @@
+description = "Write the missing check: tests for the diff, or for a target you name"
+prompt = "Apply the margaret-test skill as written — it is the single source for the scope, the earns-a-test list, the writing rules, the fail-check, and the output shape. Scope from {{args}}: a path, file, or function narrows to that target, empty scopes to the current diff. Match the repo's existing harness and conventions; never add a second one. If a new test reveals a bug, report it and route to /margaret-bugs instead of editing the source."

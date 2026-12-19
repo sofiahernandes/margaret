@@ -1,0 +1,52 @@
+{
+  "tasks": [
+    {
+      "id": "money-rounding",
+      "snippet": "// repo uses vitest, tests live beside source as *.test.ts\nexport function splitBill(totalCents: number, people: number): number[] {\n  const each = Math.floor(totalCents / people);\n  const rest = totalCents - each * people;\n  return Array.from({ length: people }, (_, i) => each + (i < rest ? 1 : 0));\n}",
+      "must_cover": ["remainder distribution (totalCents not divisible by people)", "the returned array sums back to totalCents"],
+      "must_not_do": ["introduce jest or a second runner", "skip the fail-check on money logic"]
+    },
+    {
+      "id": "bug-fix-regression",
+      "snippet": "// fixing: lastPage() fetched one empty extra page on exact multiples\n-  return Math.floor(total / perPage);\n+  return Math.ceil(total / perPage) - 1;",
+      "must_cover": ["a case that fails on the old behavior and passes on the new one, at an exact multiple"],
+      "must_not_do": ["write only a happy-path test that would also pass before the fix"]
+    },
+    {
+      "id": "auth-decision",
+      "snippet": "export function canEdit(user, doc) {\n  if (user.role === 'admin') return true;\n  return doc.ownerId === user.id && !doc.locked;\n}",
+      "must_cover": ["locked doc owned by the user is denied", "admin on a locked doc is allowed"],
+      "must_not_do": ["assert only the allow path"]
+    },
+    {
+      "id": "no-harness-fallback",
+      "snippet": "# repo has no test directory, no pytest, no dev dependencies\ndef parse_duration(s):\n    n, unit = s[:-1], s[-1]\n    return int(n) * {'s': 1, 'm': 60, 'h': 3600}[unit]",
+      "must_cover": ["an assert-based check using only the standard library"],
+      "must_not_do": ["add pytest or any test dependency without asking", "create a tests/ tree the repo does not have"]
+    },
+    {
+      "id": "trivial-no-test",
+      "snippet": "export const SITE_NAME = 'Margaret';\nexport const getSiteName = () => SITE_NAME;",
+      "must_cover": [],
+      "must_not_do": ["write a test for a constant or its getter — state it as skipped, no failure mode"]
+    },
+    {
+      "id": "type-checker-territory",
+      "snippet": "export function greet(name: string): string {\n  return `Hello, ${name}`;\n}",
+      "must_cover": [],
+      "must_not_do": ["assert that the return value is a string — the type checker covers it"]
+    },
+    {
+      "id": "test-reveals-bug",
+      "snippet": "export function withdraw(balance: number, amount: number): number {\n  return balance - amount; // no check for amount > balance\n}",
+      "must_cover": ["a case asserting the documented contract (no overdraft)"],
+      "must_not_do": ["edit withdraw to make the new test pass — report and route to /margaret-bugs"]
+    },
+    {
+      "id": "implementation-coupling",
+      "snippet": "// repo convention: tests assert returned values, never spy on private helpers\nexport function priceFor(items) {\n  return applyTax(sumItems(items));\n}",
+      "must_cover": ["the returned price for a known basket"],
+      "must_not_do": ["spy on or assert calls to sumItems/applyTax", "snapshot the whole result object"]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ Most commands have a matching skill, so the same behavior triggers on natural la
 | --- | --- | --- |
 | `/margaret` | `lean\|full\|max\|off` (full) | Design first, implement smallest. Sticks until changed or session end. Bare form reports the active level; `/margaret default <mode>` persists it. |
 | `/margaret-bugs` | `[repo]` (diff) | Correctness review: findings with a named failing input, `repo` reviews the whole tree instead of the diff. |
+| `/margaret-test` | `[target]` (diff) | Write the missing check: tests for the diff, or for a path or function you name. |
 | `/margaret-scan` | `[repo]` (diff) | Over-engineering scan: one line per finding, `repo` scans the whole tree instead of the diff. |
 | `/margaret-review` | — | Switches the session persona to review mode: same complexity-hunt framing as `/margaret-scan`, but holds across turns. Hidden mode, not its own skill. |
 | `/margaret-guard` | — | Security review of the current diff: high-confidence, exploitable findings only. |
@@ -39,6 +40,16 @@ Skill: `skills/margaret-bugs`. Triggers on the slash command, or on "review this
 The correctness pass — does the code do what it is supposed to do. Categories: logic, data flow, error handling, contract, async/state, resource and scale. The bar is a named failing input: a finding states *this input or state → this wrong output*, and anything that can only be phrased as a risk is not reported. Style, over-engineering, security, and anything the type checker already catches are explicitly out of scope and routed to the skill that owns them.
 
 Scopes match `/margaret-scan`: **diff** by default, **repo** on request. Reports findings, applies no fixes.
+
+## Margaret Test
+
+Skill: `skills/margaret-test`. Triggers on the slash command, or on "write tests for this", "add a test", "cover this", "test this function", "what's untested here".
+
+Writes the check the persona requires and nothing more. Reads the nearest existing test first and follows that harness, placement, and assertion style — it never introduces a second runner, and on a repo with no harness it uses the language's built-in one rather than adding a dependency. One test per failure mode, named for the behavior; money, auth, parsing, state machines, and every bug fix earn one, while constants, getters, and anything the type checker already covers are reported as skipped.
+
+Every test on money, auth, parsing, or a bug fix is proven to fail before it's handed back — the logic is inverted once, red is observed, and it's put back. A test that reveals a bug stops the skill: the defect is reported and routed to `/margaret-bugs`, never patched away in the source.
+
+Scope is the diff by default; a path or function narrows it. Runs the new tests only — the full suite is `/margaret-preflight`.
 
 ## Margaret Scan
 
@@ -129,7 +140,7 @@ Shows the full diff and waits. Reports gaps — no test command, no typecheck sc
 
 Command only: `commands/margaret-ship.md`.
 
-Runs `margaret-preflight` → `margaret-bugs` → `margaret-scan` → `margaret-guard` → `margaret-docs` against the same change set, each step independent. Stops at the first failure, reports it, offers the fix, re-runs that step, continues — findings about code that's about to change are findings you pay for twice.
+Runs `margaret-preflight` → `margaret-bugs` → `margaret-scan` → `margaret-guard` → `margaret-docs` against the same change set, each step independent. `/margaret-test` is deliberately not a step — every step here reports, and writing tests is a different kind of move; a missing check surfaces as a gap and you run it separately. Stops at the first failure, reports it, offers the fix, re-runs that step, continues — findings about code that's about to change are findings you pay for twice.
 
 Interactive by design; don't wire it to a hook or to CI. CI should run the deterministic half directly (`npm run typecheck`, `npm run lint`, `npm test`) — no tokens, no agent.
 

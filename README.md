@@ -19,11 +19,12 @@ Margaret is a plugin for developers. It bundles the things senior engineers actu
 
 1. An **architect** that designs before it codes and defaults to the smallest correct implementation.
 2. A **correctness reviewer** that finds bugs in a diff and names the input that triggers each one.
-3. An **over-engineering scanner** that inspects the current diff or the whole repo.
-4. A **security reviewer** that flags only high-confidence, exploitable findings in a diff.
-5. A **Figma bridge** that can pull design into a starting point for code, or generate new designs or diagrams for engineers to express themselves visually.
-6. A **check runner** that runs the repo's own tests, linter, and type checker and reports what broke.
-7. A **doc keeper** that realigns the changelog and docs with the change that just landed.
+3. A **test writer** that adds the missing check in the repo's own harness, and proves it fails before handing it back.
+4. An **over-engineering scanner** that inspects the current diff or the whole repo.
+5. A **security reviewer** that flags only high-confidence, exploitable findings in a diff.
+6. A **Figma bridge** that can pull design into a starting point for code, or generate new designs or diagrams for engineers to express themselves visually.
+7. A **check runner** that runs the repo's own tests, linter, and type checker and reports what broke.
+8. A **doc keeper** that realigns the changelog and docs with the change that just landed.
 
 Use them one at a time, or run `/margaret-ship` to take a change through all of them in order.
 
@@ -124,6 +125,7 @@ function getDateVariants(date: string): string[] {
 | `/margaret`        | `lean\|full\|max\|off` (full)                              | Design first, implement smallest. Sticks until changed or session end.                         |
 | `/margaret-design` | `design\|diagram\|code\|context\|connect\|motion` (design) | Figma bridge both ways: generate a new artifact, or pull an existing file/selection into code. |
 | `/margaret-bugs`   | `[repo]` (diff)                                            | Correctness review of the current diff: every finding names the input that makes the code wrong. |
+| `/margaret-test`   | `[target]` (diff)                                          | Write the missing check: tests for the diff, or for a path or function you name.                 |
 | `/margaret-guard`  | —                                                          | Security review of the current diff: high-confidence, exploitable findings only.               |
 | `/margaret-scan`   | `[repo]` (diff)                                            | Over-engineering scan: one line per finding, `repo` scans the whole tree instead of the diff.  |
 | `/margaret-review` | —                                                          | Hidden session mode: the complexity hunt held across turns instead of one pass. `/margaret-review` is the only spelling that works. |
