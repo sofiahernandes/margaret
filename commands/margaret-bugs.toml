@@ -1,0 +1,2 @@
+description = "Correctness review: find bugs in the diff, pass repo for whole codebase"
+prompt = "Apply the margaret-bugs skill as written — it is the single source for the scopes, the categories, the confidence bar, the never-report list, and the report format. Scope from {{args}}: 'repo' reviews the whole codebase highest-severity first, anything else reviews the current diff. Every finding names the input or state that makes the code wrong. Report findings, apply nothing."

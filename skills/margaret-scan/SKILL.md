@@ -8,7 +8,7 @@ description: >
   what replaces it. Use when the user says "review for over-engineering",
   "what can we delete", "is this over-engineered", "audit this codebase",
   "audit for over-engineering", "find bloat", "simplify review", or invokes
-  /margaret-scan. Complements correctness-focused review, this one only hunts
+  /margaret-scan. Complements `/margaret-bugs`, the correctness pass; this one only hunts
   complexity.
 argument-hint: "[repo]"
 ---
@@ -64,4 +64,4 @@ Nothing to cut? Say `Already lean. Ship it.` and stop there.
 
 ## Out of scope
 
-This is a complexity-only pass. Correctness bugs, security gaps, and performance regressions are not this skill's job — send those to `/margaret-guard` or a standard review instead. A lone smoke test or `assert`-based self-check counts as the margaret baseline, not bloat — never list it as a cut. This skill reports findings, it never applies them, and it doesn't touch the active mode.
+This is a complexity-only pass. Correctness bugs, security gaps, and performance regressions are not this skill's job — send those to `/margaret-bugs` or `/margaret-guard` instead. A lone smoke test or `assert`-based self-check counts as the margaret baseline, not bloat — never list it as a cut. This skill reports findings, it never applies them, and it doesn't touch the active mode.

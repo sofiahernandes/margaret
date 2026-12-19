@@ -14,11 +14,12 @@ Named for [Margaret Hamilton](https://science-nasa-gov.translate.goog/people/mar
 ### What it bundles
 
 1. **Architect** (`/margaret`): designs before it codes and defaults to the smallest correct implementation.
-2. **Over-engineering scanner** (`/margaret-scan`): inspects the current diff or the whole repo.
-3. **Security reviewer** (`/margaret-guard`): flags only high-confidence, exploitable findings in a diff.
-4. **Figma bridge** (`/margaret-design`): can pull design into a starting point for code, or generate new designs or diagrams for engineers to express themselves visually.
-5. **Check runner** (`margaret-preflight`): runs the repo's own typecheck, linter, and tests, and reports what broke in the fewest lines that identify the cause.
-6. **Doc keeper** (`margaret-docs`): realigns the changelog, context files, and docs with the change that just landed — scoped to what that change actually invalidated.
+2. **Correctness reviewer** (`/margaret-bugs`): finds bugs in the diff, each with the input that triggers it.
+3. **Over-engineering scanner** (`/margaret-scan`): inspects the current diff or the whole repo.
+4. **Security reviewer** (`/margaret-guard`): flags only high-confidence, exploitable findings in a diff.
+5. **Figma bridge** (`/margaret-design`): can pull design into a starting point for code, or generate new designs or diagrams for engineers to express themselves visually.
+6. **Check runner** (`margaret-preflight`): runs the repo's own typecheck, linter, and tests, and reports what broke in the fewest lines that identify the cause.
+7. **Doc keeper** (`margaret-docs`): realigns the changelog, context files, and docs with the change that just landed — scoped to what that change actually invalidated.
 
 ### The workflow
 
@@ -26,7 +27,7 @@ Two commands, matched to how often the work happens.
 
 `/margaret-init` runs **once per repo**: detects the stack and writes margaret's project context in two tiers — a block of five lines or fewer fenced into `AGENTS.md` (always in context) and the detail in `.margaret/` (loaded on demand). It reports missing checks and is the only command that proposes repo-config fixes. See [Configuration](/docs/configuration#project-context).
 
-`/margaret-ship` runs **once per change**: `margaret-preflight` → `margaret-scan` → `margaret-guard` → `margaret-docs`, against the same change set, stopping at the first failure so you fix it before paying for findings about code that's about to move. Interactive by design — CI should run the deterministic half (`npm run typecheck`, `npm run lint`, `npm test`) directly, with no agent and no tokens.
+`/margaret-ship` runs **once per change**: `margaret-preflight` → `margaret-bugs` → `margaret-scan` → `margaret-guard` → `margaret-docs`, against the same change set, stopping at the first failure so you fix it before paying for findings about code that's about to move. Interactive by design — CI should run the deterministic half (`npm run typecheck`, `npm run lint`, `npm test`) directly, with no agent and no tokens.
 
 `/margaret-design` stays outside the loop: it runs once per feature and hands the diff back for manual refinement.
 

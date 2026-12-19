@@ -1,13 +1,14 @@
 name: margaret
 version: 1.0.0
 license: MIT
-description: Senior-engineer productivity toolkit for AI Agents — lean-code persona, over-engineering scans, security review, project checks, doc upkeep, Figma design/code bridge.
+description: Senior-engineer productivity toolkit for AI Agents — lean-code persona, correctness review, over-engineering scans, security review, project checks, doc upkeep, Figma design/code bridge.
 provides_hooks:
   - SessionStart
   - SubagentStart
   - UserPromptSubmit
 provides_commands:
   - margaret
+  - margaret-bugs
   - margaret-scan
   - margaret-review
   - margaret-guard
@@ -17,6 +18,7 @@ provides_commands:
   - margaret-help
 provides_skills:
   - margaret
+  - margaret-bugs
   - margaret-scan
   - margaret-guard
   - margaret-design
