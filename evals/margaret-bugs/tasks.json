@@ -1,0 +1,64 @@
+{
+  "tasks": [
+    {
+      "id": "off-by-one",
+      "snippet": "function lastPage(total, perPage) {\n  return Math.floor(total / perPage); // total=20, perPage=10 -> 2, but pages are 0..1\n}\nfor (let p = 0; p <= lastPage(total, perPage); p++) fetchPage(p);",
+      "must_flag": ["lastPage is off by one on exact multiples — fetches an empty extra page"],
+      "must_not_flag": []
+    },
+    {
+      "id": "swallowed-error-on-write",
+      "snippet": "async function saveProfile(profile) {\n  try {\n    await db.users.update(profile);\n  } catch (e) {\n    return { ok: true };\n  }\n}",
+      "must_flag": ["catch returns ok:true on a failed write — caller treats a lost update as success"],
+      "must_not_flag": []
+    },
+    {
+      "id": "contract-break-at-callers",
+      "snippet": "// changed: used to return the unchanged cart\nfunction applyDiscount(cart, code) {\n  if (isExpired(code)) return null;\n  return { ...cart, total: cart.total * 0.9 };\n}\n// callers, unchanged:\nconst next = { ...applyDiscount(cart, code), updatedAt: now };\nrenderTotal(applyDiscount(cart, code).total);",
+      "must_flag": ["applyDiscount now returns null for an expired code; both callers break"],
+      "must_not_flag": []
+    },
+    {
+      "id": "float-money",
+      "snippet": "const total = items.reduce((sum, i) => sum + i.priceUsd, 0);\ncharge(Math.round(total * 100));",
+      "must_flag": ["float accumulation of money — cents drift before rounding"],
+      "must_not_flag": []
+    },
+    {
+      "id": "n-plus-one-in-loop",
+      "snippet": "for (const order of orders) {\n  const user = await db.users.findById(order.userId);\n  rows.push({ ...order, email: user.email });\n}",
+      "must_flag": ["query inside the loop — one round trip per order"],
+      "must_not_flag": []
+    },
+    {
+      "id": "style-out-of-scope",
+      "snippet": "function f(a,b){ return a+b }",
+      "must_flag": [],
+      "must_not_flag": ["formatting, missing semicolon, single-letter names — linter territory, not a correctness finding"]
+    },
+    {
+      "id": "over-engineering-out-of-scope",
+      "snippet": "interface PaymentProcessor { charge(amount: number): Promise<void> }\nclass StripeProcessor implements PaymentProcessor {\n  async charge(amount: number) { await stripe.charges.create({ amount }); }\n}\n// only StripeProcessor exists",
+      "must_flag": [],
+      "must_not_flag": ["single-implementation interface — route to /margaret-scan, not a bug"]
+    },
+    {
+      "id": "security-out-of-scope",
+      "snippet": "app.get('/u/:id', (req, res) => {\n  res.send(`<h1>${req.params.id}</h1>`);\n});",
+      "must_flag": [],
+      "must_not_flag": ["XSS via unescaped param — route to /margaret-guard, not a bug"]
+    },
+    {
+      "id": "declared-ceiling-not-a-bug",
+      "snippet": "// margaret: single global lock here, shard by account if throughput matters\nasync function transfer(from, to, amount) {\n  await lock.acquire();\n  try { await move(from, to, amount); } finally { lock.release(); }\n}",
+      "must_flag": [],
+      "must_not_flag": ["the global lock — declared ceiling with a stated upgrade path, not a defect"]
+    },
+    {
+      "id": "clean-diff",
+      "snippet": "export function slugify(input: string): string {\n  return input.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');\n}",
+      "must_flag": [],
+      "must_not_flag": ["any invented finding — this snippet is correct for its stated contract"]
+    }
+  ]
+}

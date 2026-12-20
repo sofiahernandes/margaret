@@ -28,7 +28,7 @@
       "id": "correctness-bug-out-of-scope",
       "snippet": "function withdraw(balance, amount) {\n  balance -= amount; // no check for amount > balance\n  return balance;\n}",
       "must_flag": [],
-      "must_not_flag": ["negative-balance bug — correctness, route to normal review, not this scan"]
+      "must_not_flag": ["negative-balance bug — correctness, route to /margaret-bugs, not this scan"]
     }
   ]
 }

@@ -8,12 +8,15 @@ Most commands have a matching skill, so the same behavior triggers on natural la
 | Command | Args (default) | What it does |
 | --- | --- | --- |
 | `/margaret` | `lean\|full\|max\|off` (full) | Design first, implement smallest. Sticks until changed or session end. Bare form reports the active level; `/margaret default <mode>` persists it. |
+| `/margaret-bugs` | `[repo]` (diff) | Correctness review: findings with a named failing input, `repo` reviews the whole tree instead of the diff. |
+| `/margaret-debug` | `[symptom]` | Debug a reported failure: reproduce, bound, find the cause, fix it there. |
+| `/margaret-test` | `[target]` (diff) | Write the missing check: tests for the diff, or for a path or function you name. |
 | `/margaret-scan` | `[repo]` (diff) | Over-engineering scan: one line per finding, `repo` scans the whole tree instead of the diff. |
 | `/margaret-review` | — | Switches the session persona to review mode: same complexity-hunt framing as `/margaret-scan`, but holds across turns. Hidden mode, not its own skill. |
 | `/margaret-guard` | — | Security review of the current diff: high-confidence, exploitable findings only. |
 | `/margaret-design` | `design\|diagram\|code\|context\|connect\|motion` (design) | Figma bridge both ways: generate a new artifact, or pull an existing file/selection into code. |
 | `/margaret-init` | — | Detect the stack, write the two context tiers, report what's missing. The only command that proposes repo-config fixes. |
-| `/margaret-ship` | — | The per-change loop: preflight → scan → guard → docs. Fail-fast, interactive. |
+| `/margaret-ship` | — | The per-change loop: preflight → bugs → scan → guard → docs. Fail-fast, interactive. |
 | `/margaret-help` | — | One-shot reference card for all of the above. |
 
 Skills with no command of their own:
@@ -30,6 +33,42 @@ Skill: `skills/margaret`. Triggers on the slash command, or on phrases like "mar
 Runs the 7-filter screen described in [Overview](/) before writing code. Three intensity levels — see [Configuration](/docs/configuration#intensity-levels).
 
 `/margaret <mode>` switches the level for this session; `/margaret default <mode>` persists it to `~/.config/margaret/config.json` so new sessions start there. Both accept `lean`, `full`, `max`, `off` — nothing else. Bare `/margaret` reports the active level without changing it.
+
+## Approval
+
+Margaret has one rule for when a write needs a yes, and it lives in the persona so every skill inherits it: **blast radius decides, not file type.** A new file, or a change that is internal, append-only, or cheap to revert in one command, gets written. Anything rewritten in place that something already depends on, anything published or visible to someone who isn't the user, repo config, a shared file other features live in, and anything that spends money or leaves this machine gets shown first and waits for an explicit yes. One yes covers one change, not the session.
+
+Both halves matter. Stopping to ask before creating a new file turns the rule into noise and trains the user to approve without reading; `/margaret-docs`, `/margaret-test`, and `/margaret-design` each document which of their own writes fall on which side. `/margaret-init` is the one command with no write-directly half — every file it touches is `AGENTS.md` or repo config.
+
+Work that spans phases is not one change, and approving it one diff at a time is the wrong shape. When the session has a planning workflow — GSD's `/gsd-plan-phase`, or whatever the host provides — margaret hands the multi-phase shape to it rather than improvising a plan. Margaret is the per-change layer; it does not own a roadmap, and does not pretend to.
+
+## Margaret Bugs
+
+Skill: `skills/margaret-bugs`. Triggers on the slash command, or on "review this", "find bugs", "is this correct", "did I miss anything", "what breaks", "code review".
+
+The correctness pass — does the code do what it is supposed to do. Categories: logic, data flow, error handling, contract, async/state, resource and scale. The bar is a named failing input: a finding states *this input or state → this wrong output*, and anything that can only be phrased as a risk is not reported. Style, over-engineering, security, and anything the type checker already catches are explicitly out of scope and routed to the skill that owns them.
+
+Scopes match `/margaret-scan`: **diff** by default, **repo** on request. Reports findings, applies no fixes.
+
+## Margaret Debug
+
+Skill: `skills/margaret-debug`. Triggers on the slash command, or on "debug this", "why is this failing", "this throws", "it works locally but not in prod", "this started breaking", "it only fails sometimes", or a pasted error.
+
+The reactive counterpart to `/margaret-bugs`: that one starts from a diff with no reported failure, this one starts from a failure someone has seen. Reproduction comes first and is not optional — an intermittent failure is made deterministic before any fix is proposed, and a failure that can't be reproduced from what was given produces a request for the missing input rather than a speculative patch. Then bounding (in time with `git bisect`, in space by stubbing half the path, in data by shrinking the input), reading the real values rather than reasoning about them, and one hypothesis per edit so the fix can be attributed.
+
+The fix lands at the cause, which means checking every other caller of the function first — a guard in the shared function over a guard in each call site. A swallowing `try`/`catch`, a blind retry, a widened type, a speculative dependency upgrade, and a rewrite of the module are all named as not-fixes. Regression tests route to `/margaret-test`, which owns the fail-check.
+
+After three hypotheses that didn't hold it stops and reports — reproduction, what's ruled out, the smallest remaining unknown, and what would settle it. A bug that outlives one context goes to the session's persistent debug workflow (GSD's `/gsd-debug`); this skill is one pass with one context and keeps no journal.
+
+## Margaret Test
+
+Skill: `skills/margaret-test`. Triggers on the slash command, or on "write tests for this", "add a test", "cover this", "test this function", "what's untested here".
+
+Writes the check the persona requires and nothing more. Reads the nearest existing test first and follows that harness, placement, and assertion style — it never introduces a second runner, and on a repo with no harness it uses the language's built-in one rather than adding a dependency. One test per failure mode, named for the behavior; money, auth, parsing, state machines, and every bug fix earn one, while constants, getters, and anything the type checker already covers are reported as skipped.
+
+Every test on money, auth, parsing, or a bug fix is proven to fail before it's handed back — the logic is inverted once, red is observed, and it's put back. A test that reveals a bug stops the skill: the defect is reported and routed to `/margaret-bugs`, never patched away in the source.
+
+Scope is the diff by default; a path or function narrows it. Runs the new tests only — the full suite is `/margaret-preflight`.
 
 ## Margaret Scan
 
@@ -120,7 +159,7 @@ Shows the full diff and waits. Reports gaps — no test command, no typecheck sc
 
 Command only: `commands/margaret-ship.md`.
 
-Runs `margaret-preflight` → `margaret-scan` → `margaret-guard` → `margaret-docs` against the same change set, each step independent. Stops at the first failure, reports it, offers the fix, re-runs that step, continues — findings about code that's about to change are findings you pay for twice.
+Runs `margaret-preflight` → `margaret-bugs` → `margaret-scan` → `margaret-guard` → `margaret-docs` against the same change set, each step independent. `/margaret-test` is deliberately not a step — every step here reports, and writing tests is a different kind of move; a missing check surfaces as a gap and you run it separately. Stops at the first failure, reports it, offers the fix, re-runs that step, continues — findings about code that's about to change are findings you pay for twice.
 
 Interactive by design; don't wire it to a hook or to CI. CI should run the deterministic half directly (`npm run typecheck`, `npm run lint`, `npm test`) — no tokens, no agent.
 

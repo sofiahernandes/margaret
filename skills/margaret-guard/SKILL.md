@@ -67,4 +67,4 @@ Nothing clears the bar: say so and stop.
 
 ## Boundaries
 
-Security only — route over-engineering findings to `/margaret-scan`. Lists findings, applies no fixes.
+Security only — route correctness findings to `/margaret-bugs` and over-engineering findings to `/margaret-scan`. Lists findings, applies no fixes.

@@ -8,7 +8,7 @@ description: Testing, structure checks, and contributing
 | Path | What it is |
 | --- | --- |
 | `skills/` | Skill definitions (`SKILL.md`). Most back a slash command; `margaret-preflight` and `margaret-docs` trigger from natural language only |
-| `commands/` | Slash-command prompts (`.toml`/`.md`) — `margaret`, `margaret-scan`, `margaret-review`, `margaret-guard`, `margaret-design`, `margaret-init`, `margaret-ship`, `margaret-help` |
+| `commands/` | Slash-command prompts (`.toml`/`.md`) — `margaret`, `margaret-bugs`, `margaret-debug`, `margaret-test`, `margaret-scan`, `margaret-review`, `margaret-guard`, `margaret-design`, `margaret-init`, `margaret-ship`, `margaret-help` |
 | `hooks/` | Lifecycle hook scripts, config resolver, statusline scripts, uninstaller |
 | `.claude-plugin/`, `.codex-plugin/` | Host-specific plugin manifests |
 | `.cursor/`, `.windsurf/`, `.clinerules/` | Static rules-file copies for hosts with no hook system |
@@ -30,11 +30,24 @@ This runs the unit test suite, checks that every command/skill declared in `plug
 
 Two standards exist in more than one place, for two different reasons. `scripts/check-rule-copies.js` pins both.
 
-**The persona screen** is duplicated across `AGENTS.md`, `.cursor/rules/margaret.mdc`, `.windsurf/rules/margaret.md`, and `.clinerules/margaret.md`, for hosts with no hook system, plus a hand-written fallback in `margaret-instructions.js`. Edit `skills/margaret/SKILL.md` first, then propagate to each static copy. The static copies must byte-match `AGENTS.md`; the JS fallback only has to carry the nine pinned rule invariants.
+**The persona screen** is duplicated across `AGENTS.md`, `.cursor/rules/margaret.mdc`, `.windsurf/rules/margaret.md`, and `.clinerules/margaret.md`, for hosts with no hook system. Edit `skills/margaret/SKILL.md` first, then propagate to each static copy. The static copies must byte-match `AGENTS.md`; `AGENTS.md` is a shorter always-on summary and only has to carry the nine pinned rule invariants.
 
-**The scan standard** lives in `skills/margaret-scan/SKILL.md` and again in `REVIEW_INSTRUCTIONS` inside `margaret-instructions.js`, which the hook injects when review mode is active. A runtime-injected string can't delegate to a skill, so that copy stays — the seven scan invariants (the five tags, the net line, the nothing-to-cut line) are pinned instead. This vocabulary has drifted before: `commands/margaret-scan.toml` once shipped `delete`/`stdlib`/`native`/`yagni`/`shrink` against the skill's `cut`/`builtin`/`platform`/`overbuilt`/`condense`, and nothing caught it.
+**The scan standard** lives in `skills/margaret-scan/SKILL.md` and nowhere else. Review mode reads it from disk at hook time, the same way the build persona reads `skills/margaret/SKILL.md`, with a short preamble supplying the only thing that differs — that the standard is being held across turns rather than applied once. The seven scan invariants (the five tags, the net line, the nothing-to-cut line) stay pinned so a tag rename has to be deliberate: this vocabulary drifted before, when `commands/margaret-scan.toml` shipped `delete`/`stdlib`/`native`/`yagni`/`shrink` against the skill's `cut`/`builtin`/`platform`/`overbuilt`/`condense`, and nothing caught it.
+
+When neither SKILL.md can be read the install is incomplete, and the hook says so instead of serving a second hand-maintained persona — it keeps only the safety carve-outs, which a degraded session still must not trade away.
 
 Everywhere else, the rule is **the skill owns the standard, the command owns the procedure** — `commands/*.toml` delegate rather than restate, so there's one source to edit.
+
+## What CI checks
+
+`npm test` runs on every push and pull request (`.github/workflows/test.yml`) and covers only the deterministic, free half:
+
+- `tests/*.test.js` — the hooks, config resolution, state persistence, mode tracking.
+- `benchmarks/*.test.js` — the metric code behind `code_loc` and `correct`.
+- `scripts/check-structure.js` — every command and skill in `plugin.yaml` has a backing file, every skill directory that ships is listed, and every listed skill has an `evals/<name>/tasks.json` that parses with at least one task plus a `RUBRIC.md`.
+- `scripts/check-rule-copies.js` — the static host copies and the pinned rule invariants.
+
+Grading a prompt needs a model, which costs money, so that half is a button rather than a gate: the `benchmark` workflow (`.github/workflows/benchmark.yml`) runs on `workflow_dispatch` only, takes a `repeat` count, needs `ANTHROPIC_API_KEY` in repository secrets, and uploads `results.json` as an artifact. The structural eval check above is what keeps the gap class — a skill shipping with nothing to grade it — out of the repo between runs.
 
 ## Adding a command or skill
 

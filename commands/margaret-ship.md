@@ -3,7 +3,7 @@ allowed-tools: Bash(git:*), Bash(npm:*), Bash(npx:*), Bash(node:*), Bash(yarn:*)
 description: Run the per-change loop on this branch — checks, over-engineering scan, security pass, docs
 ---
 
-Take the change on this branch from "it works on my machine" to "it's ready". Four steps, in order, stopping at the first failure.
+Take the change on this branch from "it works on my machine" to "it's ready". Five steps, in order, stopping at the first failure.
 
 BRANCH:
 
@@ -26,11 +26,12 @@ FILES CHANGED:
 ## The sequence
 
 1. **`margaret-preflight`** — the repo's own checks: typecheck, lint, tests.
-2. **`margaret-scan`** — over-engineering in the diff. Pass along any dead-code or duplication evidence preflight gathered.
-3. **`margaret-guard`** — exploitable security findings in the diff.
-4. **`margaret-docs`** — bring changelog, context files, and docs back in line.
+2. **`margaret-bugs`** — correctness findings in the diff. Bugs come before bloat: there is no point costing out an abstraction that is about to be rewritten.
+3. **`margaret-scan`** — over-engineering in the diff. Pass along any dead-code or duplication evidence preflight gathered.
+4. **`margaret-guard`** — exploitable security findings in the diff.
+5. **`margaret-docs`** — bring changelog, context files, and docs back in line.
 
-Each step reads the same change set (`git diff --merge-base origin/HEAD`) and runs independently. Step 3 does not depend on step 2's conclusions.
+Each step reads the same change set (`git diff --merge-base origin/HEAD`) and runs independently. Step 4 does not depend on step 3's conclusions.
 
 ## Fail fast, then carry on
 
@@ -44,14 +45,16 @@ Then:
 
 A step that reports findings without failing — a scan listing three cuts, a guard pass with a low-confidence note — is not a failure. Surface it and keep going.
 
+Writing tests is deliberately not a step. Every step here reports and stops at the first failure; `/margaret-test` writes code, which is a different kind of move. When `margaret-bugs` or `margaret-preflight` names a missing check, hand it to `/margaret-test` and come back.
+
 ## Interactive by design
 
 This command expects a person. It stops to ask, and that is the point.
 
-Don't wire it to a git hook or a CI job. **CI should run the deterministic half directly** — `npm run typecheck`, `npm run lint`, `npm test` — which costs no tokens and needs no agent. Steps 2 through 4 need judgment and a person to answer; they belong here, before the push.
+Don't wire it to a git hook or a CI job. **CI should run the deterministic half directly** — `npm run typecheck`, `npm run lint`, `npm test` — which costs no tokens and needs no agent. Steps 2 through 5 need judgment and a person to answer; they belong here, before the push.
 
 ## Scope
 
 Branch against its upstream default, including uncommitted work. No upstream? Fall back to `git diff HEAD` and say so.
 
-Nothing to do at a step — checks green, nothing to cut, nothing unsafe, docs current — say so in one line and move on. Four clean steps end with a one-line verdict, not a report.
+Nothing to do at a step — checks green, nothing wrong, nothing to cut, nothing unsafe, docs current — say so in one line and move on. Five clean steps end with a one-line verdict, not a report.
