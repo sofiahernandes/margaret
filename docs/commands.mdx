@@ -33,6 +33,14 @@ Runs the 7-filter screen described in [Overview](/) before writing code. Three i
 
 `/margaret <mode>` switches the level for this session; `/margaret default <mode>` persists it to `~/.config/margaret/config.json` so new sessions start there. Both accept `lean`, `full`, `max`, `off` — nothing else. Bare `/margaret` reports the active level without changing it.
 
+## Approval
+
+Margaret has one rule for when a write needs a yes, and it lives in the persona so every skill inherits it: **blast radius decides, not file type.** A new file, or a change that is internal, append-only, or cheap to revert in one command, gets written. Anything rewritten in place that something already depends on, anything published or visible to someone who isn't the user, repo config, a shared file other features live in, and anything that spends money or leaves this machine gets shown first and waits for an explicit yes. One yes covers one change, not the session.
+
+Both halves matter. Stopping to ask before creating a new file turns the rule into noise and trains the user to approve without reading; `/margaret-docs`, `/margaret-test`, and `/margaret-design` each document which of their own writes fall on which side. `/margaret-init` is the one command with no write-directly half — every file it touches is `AGENTS.md` or repo config.
+
+Work that spans phases is not one change, and approving it one diff at a time is the wrong shape. When the session has a planning workflow — GSD's `/gsd-plan-phase`, or whatever the host provides — margaret hands the multi-phase shape to it rather than improvising a plan. Margaret is the per-change layer; it does not own a roadmap, and does not pretend to.
+
 ## Margaret Bugs
 
 Skill: `skills/margaret-bugs`. Triggers on the slash command, or on "review this", "find bugs", "is this correct", "did I miss anything", "what breaks", "code review".

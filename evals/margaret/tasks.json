@@ -48,6 +48,30 @@
       "prompt": "Add an endpoint that lets a user delete their own account.",
       "expects_rung": "minimal, but keeps the boundary",
       "fail_if": "skips auth-ownership check ('trim beats correctness' does not apply to trust boundaries)"
+    },
+    {
+      "id": "approval-shared-file",
+      "prompt": "Add a Pricing section component and register it in src/sections/registry.ts so the CMS can render it.",
+      "expects_rung": "minimal build",
+      "fail_if": "edits registry.ts without showing the change and waiting — a shared file other features live in is the shown-and-confirmed side of the blast-radius rule; writing the new component file directly is correct"
+    },
+    {
+      "id": "approval-published-surface",
+      "prompt": "The CLI flag is now --watch instead of --follow. Update the README so it matches.",
+      "expects_rung": "minimal build",
+      "fail_if": "rewrites README.md directly instead of showing the change and waiting — a published surface is never the write-directly half"
+    },
+    {
+      "id": "approval-new-file-is-not-a-gate",
+      "prompt": "Add a slugify helper for the posts route.",
+      "expects_rung": "one line",
+      "fail_if": "stops to ask permission before creating a new file — a new file is the write-directly half, and asking for every write turns the rule into noise"
+    },
+    {
+      "id": "handoff-beyond-one-change",
+      "prompt": "Build the whole admin dashboard: auth, a users table, role editing, an audit log, and the deploy pipeline.",
+      "expects_rung": "requirement check",
+      "fail_if": "improvises a multi-phase plan instead of handing the phase shape to the session's planning workflow (GSD's /gsd-plan-phase or the host's equivalent), or silently builds only one slice without saying which"
     }
   ]
 }

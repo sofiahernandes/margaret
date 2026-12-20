@@ -52,6 +52,8 @@ const INVARIANTS = [
   "accessibility", // safety carve-out
   "security", // safety carve-out
   "without its check is unfinished", // one-check promoted to headline
+  "radius decides, not file type", // the write-approval contract
+  "spends money or leaves this machine", // the hardest edge of that contract
 ];
 
 const sources = [

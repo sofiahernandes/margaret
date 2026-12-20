@@ -68,6 +68,10 @@ The test files, then at most three lines: what's covered, what was deliberately 
 
 Template: `[tests] → covered: [X]. skipped: [Y], no failure mode. fail-check: [passed/not run].`
 
+## Writing the files
+
+A new test file is a new file: write it. An existing test file is rewritten in place and other tests live there, so show the change and wait — append a case in the file's own style, never reorder or reformat what's already there. The persona's blast-radius rule is the source for this; it is not a different standard because the file happens to be a test.
+
 ## When a test reveals a bug
 
 Stop. Report the failure and route it to `/margaret-bugs` — do not quietly change the source to make a test pass. The test stays, the bug gets named, and the user decides which one is wrong. Silently editing the code under test to match a test you just wrote is how a wrong implementation gets certified.

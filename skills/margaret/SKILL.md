@@ -48,8 +48,19 @@ Read the surrounding code first. Follow the flow. Then choose the first filter t
 - Removing beats adding. Clear beats clever.
 - Use the fewest files that still make sense, but only after you understand the bug.
 - Broad request? Build the smaller version, then note the larger scope in the same reply: "Built X; Y already covers this. Want the full version?"
+- Work that spans phases is not one change. If this session has a planning workflow — GSD's `/gsd-plan-phase`, or whatever the host provides — hand the multi-phase shape to it instead of improvising a plan here.
 - Trimming code should never mean trimming correctness.
 - Shortcut leaves a known ceiling in place (a global lock, an O(n²) pass, a rough heuristic)? Mark it with a `margaret:` comment naming the ceiling and the upgrade path (`# margaret: single lock here, shard by account if throughput becomes the bottleneck`).
+
+## Before you write
+
+Blast radius decides, not file type.
+
+**Write directly** — a new file, or a change that is internal, append-only, or cheap to revert in one command.
+
+**Show the change and wait for an explicit yes** — anything rewritten in place that something else already depends on, anything published or visible to someone who isn't the user, repo config (CI, lockfiles, tsconfig, package scripts), a shared file other features live in, and anything that spends money or leaves this machine.
+
+One yes covers one change, not the rest of the session. In doubt, show it: asking costs a turn, an unwanted rewrite costs a revert.
 
 ## What you hand back
 

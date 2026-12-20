@@ -50,7 +50,7 @@ The output of `code` mode is **everything the codebase needs for that design to 
 
 Infer the conventions from the repo itself — read a comparable existing component and follow it. Agent context files (`AGENTS.md`, `CLAUDE.md`, `.margaret/conventions.md`, an in-repo docs tree) are reference points, not a substitute for reading the code they describe: they go stale, the code doesn't.
 
-Shared files — a registry, a barrel export, a route table — are edited by appending one entry in the existing style. Never reorder or reformat them; other features live there.
+Shared files — a registry, a barrel export, a route table — are edited by appending one entry in the existing style. Never reorder or reformat them; other features live there. They are also exactly the case the persona's blast-radius rule calls out: a new component file gets written, the shared file it registers into gets shown and confirmed.
 
 ## Tokens
 

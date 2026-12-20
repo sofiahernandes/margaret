@@ -45,14 +45,14 @@ Follow whatever format and language each file already uses. A pt-BR changelog st
 
 ## Write or propose
 
-Split by blast radius, not by file type:
+The persona's blast-radius rule decides. What it means for the files this skill touches:
 
-**Write directly** — internal, append-only, cheap to revert:
+**Write directly** — append-only and cheap to revert:
 
 - `.margaret/*` (between the fences only)
 - The changelog — a new entry at the top, existing entries untouched
 
-**Propose a diff and wait** — rewritten in place, or visible to someone who isn't you:
+**Show the change and wait** — rewritten in place, or visible to someone who isn't the user:
 
 - `README.md`
 - Anything under a docs tree, especially `.mdx` or anything a site builds from. **A structured docs directory is often a published site, so writing there is publishing, not documenting.** Check for a site config (`docs.json`, `mint.json`, `mkdocs.yml`, `docusaurus.config.*`) before assuming otherwise

@@ -81,7 +81,7 @@ If the repo already documents its conventions (`CLAUDE.md`, `.ai/AI.md`, a `docs
 
 ## Rules
 
-- **Show the full diff and wait for approval before writing anything.**
+- **Show the full diff and wait for approval before writing anything.** This command touches `AGENTS.md` and repo config, which are the shown-and-confirmed side of the persona's blast-radius rule on every file it writes — so here the rule has no write-directly half.
 - Only what detection can't reach goes in a file. If a fact is readable from `package.json`, leave it out — commands read it when they need it.
 - Regenerate strictly between `<!-- margaret:start -->` and `<!-- margaret:end -->`. Prose outside the fences is the user's and survives every re-run.
 - Not a Node repo? Same two tiers, different detection. Never refuse because the stack is unfamiliar.
