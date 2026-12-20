@@ -35,11 +35,29 @@ test("filterSkillBodyForMode strips frontmatter", () => {
   assert.match(out, /Body text\./);
 });
 
-test("getFallbackInstructions embeds the requested level and core sections", () => {
-  const out = getFallbackInstructions("max");
+test("getFallbackInstructions reports the broken install and keeps the carve-outs", () => {
+  const out = getFallbackInstructions("max", "/nope/SKILL.md");
   assert.match(out, /MARGARET MODE ACTIVE — level: max/);
-  assert.match(out, /## The screen/);
-  assert.match(out, /## Where this stops applying/);
+  assert.match(out, /could not be read \(\/nope\/SKILL\.md\)/);
+  assert.match(out, /install looks incomplete/);
+  // A degraded persona still must not trade away safety.
+  assert.match(out, /input validation at trust boundaries/);
+  assert.match(out, /prevents data loss/);
+  assert.match(out, /without its check is unfinished/);
+});
+
+test("review mode serves the margaret-scan skill, not a paraphrase of it", () => {
+  const out = getMargaretInstructions("review");
+  assert.match(out, /^MARGARET MODE ACTIVE — level: review/);
+  assert.match(out, /reviewing, not building/);
+  // The tag vocabulary comes from the skill file itself.
+  for (const tag of ["cut:", "builtin:", "platform:", "overbuilt:", "condense:"]) {
+    assert.ok(out.includes("`" + tag + "`"), `review mode is missing ${tag}`);
+  }
+  assert.match(out, /net: -/);
+  assert.match(out, /Already lean\. Ship it\./);
+  // Frontmatter never reaches the model.
+  assert.doesNotMatch(out, /^name: margaret-scan$/m);
 });
 
 test("getMargaretInstructions reads the real SKILL.md and headers it with the level", () => {

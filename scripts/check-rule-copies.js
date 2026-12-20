@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// margaret: SKILL.md is the runtime source of truth for the persona; the JS
-// fallback in margaret-instructions.js (used if SKILL.md can't be read at
-// runtime) is a hand-written paraphrase of it, so the two can silently drift
-// on the next edit. Canary, not full equality: pin the load-bearing rules
-// that must survive verbatim in both. A reworded rule that drops one of these
-// is the reminder to update the fallback too.
+// margaret: SKILL.md is the runtime source of truth for the persona. The hook
+// reads it from disk, so there is no JS paraphrase to keep in agreement — only
+// AGENTS.md, which is a deliberately shorter always-on summary, and the three
+// static copies for hosts with no hook system. Canary, not full equality: pin
+// the load-bearing rules that must survive verbatim in SKILL.md and AGENTS.md.
+// A reworded rule that drops one of these is the reminder to check the other.
 
 const fs = require("fs");
 const path = require("path");
@@ -54,25 +54,17 @@ const INVARIANTS = [
   "without its check is unfinished", // one-check promoted to headline
 ];
 
-// margaret-instructions.js builds its strings by concatenation, so an
-// invariant can straddle a `" +` seam and read as missing when it isn't.
-// Collapse the seams before matching.
-const dejoin = (text) => text.replace(/"\s*\+\s*\r?\n\s*"/g, "");
-
-const instructions = dejoin(read("hooks/margaret-instructions.js"));
-
 const sources = [
   ["skills/margaret/SKILL.md", read("skills/margaret/SKILL.md")],
-  ["hooks/margaret-instructions.js", instructions],
   ["AGENTS.md", agents],
 ];
 
-// The scan standard has its own JS copy: REVIEW_INSTRUCTIONS, injected by the
-// hook when review mode is on. The command prompts delegate to the skill, but
-// a runtime-injected string can't, so this is the one copy that stays — pinned
-// here instead. The tag vocabulary already drifted once (the command prompt
-// shipped delete/stdlib/native/yagni/shrink against the skill's five) and
-// nothing caught it.
+// The scan standard has exactly one copy now: review mode reads
+// margaret-scan/SKILL.md from disk the same way the build persona reads its
+// own. These pins guard the vocabulary itself against a silent rename — it
+// drifted once already (the command prompt shipped
+// delete/stdlib/native/yagni/shrink against the skill's five) and nothing
+// caught it, so renaming a tag should require editing this list on purpose.
 const SCAN_INVARIANTS = [
   "`cut:`",
   "`builtin:`",
@@ -85,7 +77,6 @@ const SCAN_INVARIANTS = [
 
 const scanSources = [
   ["skills/margaret-scan/SKILL.md", read("skills/margaret-scan/SKILL.md")],
-  ["hooks/margaret-instructions.js", instructions],
 ];
 
 let failed = copiesFailed;
@@ -106,11 +97,11 @@ pin(SCAN_INVARIANTS, scanSources, "scan invariant");
 
 if (failed) {
   console.error(
-    "Update SKILL.md, AGENTS.md, the getFallbackInstructions()/REVIEW_INSTRUCTIONS copies in margaret-instructions.js, or the .cursor/.windsurf/.clinerules copies so they all carry the same load-bearing rules.",
+    "Update SKILL.md, AGENTS.md, or the .cursor/.windsurf/.clinerules copies so they all carry the same load-bearing rules.",
   );
   process.exit(1);
 }
 
 console.log(
-  `Rule copies in sync: ${copies.length} static copies match AGENTS.md; ${INVARIANTS.length} rule invariants present in SKILL.md, the JS fallback, and AGENTS.md; ${SCAN_INVARIANTS.length} scan invariants present in margaret-scan's SKILL.md and REVIEW_INSTRUCTIONS.`,
+  `Rule copies in sync: ${copies.length} static copies match AGENTS.md; ${INVARIANTS.length} rule invariants present in SKILL.md and AGENTS.md; ${SCAN_INVARIANTS.length} scan invariants present in margaret-scan's SKILL.md.`,
 );
