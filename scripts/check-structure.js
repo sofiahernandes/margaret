@@ -60,6 +60,42 @@ for (const name of skills) {
   }
 }
 
+// A skill directory that ships but isn't listed is a skill nothing validates:
+// no name/description check, no evals requirement, and no entry in the help
+// card. margaret-help shipped that way until this check existed.
+const skillDirs = fs
+  .readdirSync(path.join(root, "skills"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+
+for (const name of skillDirs) {
+  if (!skills.includes(name)) {
+    fail(`skills/${name}/ ships but is not listed in plugin.yaml provides_skills`);
+  }
+}
+
+// Every skill is graded. The rubric is what makes a prompt change reviewable,
+// so a skill without one is a skill whose regressions nothing would catch.
+for (const name of skills) {
+  for (const file of ["tasks.json", "RUBRIC.md"]) {
+    if (!fs.existsSync(path.join(root, "evals", name, file))) {
+      fail(`missing evals/${name}/${file}`);
+    }
+  }
+
+  const tasksPath = path.join("evals", name, "tasks.json");
+  if (fs.existsSync(path.join(root, tasksPath))) {
+    try {
+      const parsed = JSON.parse(read(tasksPath));
+      if (!Array.isArray(parsed.tasks) || parsed.tasks.length === 0) {
+        fail(`${tasksPath} has no non-empty "tasks" array`);
+      }
+    } catch (e) {
+      fail(`${tasksPath} is not valid JSON: ${e.message}`);
+    }
+  }
+}
+
 // Every .toml command must at least parse as description/prompt pairs.
 const commandsDir = path.join(root, "commands");
 for (const file of fs.readdirSync(commandsDir)) {
@@ -79,5 +115,5 @@ if (failed) {
 }
 
 console.log(
-  `Structure OK: ${commands.length} commands, ${skills.length} skills all backed and consistent.`,
+  `Structure OK: ${commands.length} commands, ${skills.length} skills all backed, listed, and graded.`,
 );

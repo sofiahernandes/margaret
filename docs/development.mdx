@@ -38,6 +38,17 @@ When neither SKILL.md can be read the install is incomplete, and the hook says s
 
 Everywhere else, the rule is **the skill owns the standard, the command owns the procedure** — `commands/*.toml` delegate rather than restate, so there's one source to edit.
 
+## What CI checks
+
+`npm test` runs on every push and pull request (`.github/workflows/test.yml`) and covers only the deterministic, free half:
+
+- `tests/*.test.js` — the hooks, config resolution, state persistence, mode tracking.
+- `benchmarks/*.test.js` — the metric code behind `code_loc` and `correct`.
+- `scripts/check-structure.js` — every command and skill in `plugin.yaml` has a backing file, every skill directory that ships is listed, and every listed skill has an `evals/<name>/tasks.json` that parses with at least one task plus a `RUBRIC.md`.
+- `scripts/check-rule-copies.js` — the static host copies and the pinned rule invariants.
+
+Grading a prompt needs a model, which costs money, so that half is a button rather than a gate: the `benchmark` workflow (`.github/workflows/benchmark.yml`) runs on `workflow_dispatch` only, takes a `repeat` count, needs `ANTHROPIC_API_KEY` in repository secrets, and uploads `results.json` as an artifact. The structural eval check above is what keeps the gap class — a skill shipping with nothing to grade it — out of the repo between runs.
+
 ## Adding a command or skill
 
 `plugin.yaml` is the manifest, and `npm test` fails if it disagrees with what's on disk:

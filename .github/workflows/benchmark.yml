@@ -1,0 +1,43 @@
+# The paid half of the harness. Not on push or pull_request on purpose: every
+# run spends real money against ANTHROPIC_API_KEY, so it is a button, not a
+# gate. The free half (benchmarks/*.test.js, the eval structural checks) runs
+# in test.yml on every change.
+name: benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: 'Runs per cell (median reported; 10 for a publishable number)'
+        required: false
+        default: '3'
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run the benchmark
+        working-directory: benchmarks
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "ANTHROPIC_API_KEY is not set in repository secrets — nothing to run." >&2
+            exit 1
+          fi
+          npx promptfoo@latest eval -c promptfooconfig.yaml --repeat "${{ inputs.repeat }}" -o results.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: benchmarks/results.json

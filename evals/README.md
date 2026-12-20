@@ -28,6 +28,14 @@ against that folder's `RUBRIC.md`. `margaret/`'s coding tasks additionally
 run through `../benchmarks` for automated `code_loc`/`correct` scoring
 (`cd ../benchmarks && npx promptfoo@latest eval`).
 
+What **is** automated, on every push and PR via `npm test`: every skill listed
+in `plugin.yaml` has a folder here with a `tasks.json` that parses and carries
+at least one task, plus a `RUBRIC.md`. That catches the gap class — a skill
+shipping with nothing to grade it — without pretending the grading itself is
+free. Scoring needs a model, so the model-dependent half runs from the
+`benchmark` workflow on demand (Actions → benchmark → Run workflow), never on
+a pull request.
+
 ## Shared bar: smallest perfect solution
 
 Every skill is graded against the same failure modes, restated per skill in

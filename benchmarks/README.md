@@ -20,6 +20,15 @@ directory (`benchmarks/`), not the repo root where the file lives.
 
 Tasks: email validator, JS debounce, CSV sum, React countdown, FastAPI rate-limit (see `promptfooconfig.yaml`). Single-shot completions, default temperature.
 
+### In CI
+
+`loc.js` and `correctness.js` have their own unit tests, and those run on every
+push and PR as part of `npm test` — no API key, no cost. The benchmark itself
+spends real money, so it runs only from the `benchmark` workflow
+(Actions → benchmark → Run workflow), which takes a `repeat` count and uploads
+`results.json` as an artifact. It needs `ANTHROPIC_API_KEY` in repository
+secrets and fails fast with a clear message if it is missing.
+
 ## Metrics
 
 | File | Metric | Behavior |
